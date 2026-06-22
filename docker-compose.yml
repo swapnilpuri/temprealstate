@@ -1,0 +1,31 @@
+name: vaultcore
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: vaultcore
+      POSTGRES_PASSWORD: vaultcore_dev_pw
+      POSTGRES_DB: vaultcore_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - vaultcore_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaultcore -d vaultcore_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  vaultcore_postgres_data:
